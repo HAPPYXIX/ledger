@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>隨口記帳本</title>
+<meta name="theme-color" content="#b92a22">
+<meta name="description" content="隨口記帳本">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="upload-94be073e287b0eff.png">
+<link rel="apple-touch-icon" href="upload-94be073e287b0eff.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#13151a);--ink:light-dark(#1b1f27,#ecebe6);--mute:light-dark(#687083,#9aa1af);--acc:#b92a22;--card:light-dark(#fff,#1d2027);--line:light-dark(#e5e1d9,#2d313b)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;text-align:center}
+img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 28px rgba(185,42,34,.3)}
+h1{font-size:26px;margin:18px 0 4px}
+p{color:var(--mute);margin:0 0 22px}
+a.go,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;font:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;margin-top:12px}
+a.go{background:var(--acc);color:#fff;border:0}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+a.go:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.note{font-size:14px;margin-top:22px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.note b{color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="upload-d8499991149d9e56.png" alt="">
+  <h1>隨口記帳本</h1>
+  <p id="msg">隨手記一筆</p>
+  <a class="go" id="go" href="https://claude.ai/artifact/5eSf5dkYrNgKpaw9oxsWGy">開啟記帳本</a>
+  <button type="button" id="install" hidden>安裝到手機</button>
+  <div class="note" id="howto">
+    <b>安裝方式（Android Chrome）</b><br>
+    點右上角「⋮」→「安裝應用程式」或「加到主畫面」→ 選「安裝」。<br>
+    資料存在 Claude 上，第一次使用請先在 Chrome 登入 claude.ai。
+  </div>
+</main>
+<script>
+{
+  const URL_APP = 'https://claude.ai/artifact/5eSf5dkYrNgKpaw9oxsWGy';
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // 從主畫面圖示打開時，直接進入記帳本；從系統按返回回到這頁時，不再自動跳轉
+  if (standalone) {
+    document.getElementById('howto').hidden = true;
+    let went = false;
+    try { went = sessionStorage.getItem('went') === '1'; } catch (e) {}
+    if (!went) {
+      try { sessionStorage.setItem('went', '1'); } catch (e) {}
+      document.getElementById('msg').textContent = '正在開啟…';
+      location.replace(URL_APP);
+    }
+  }
+
+  // Chrome 允許安裝時，顯示「安裝到手機」按鈕
+  let deferred = null;
+  const btn = document.getElementById('install');
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    try { await deferred.userChoice; } catch (e) {}
+    deferred = null;
+    btn.hidden = true;
+  });
+  addEventListener('appinstalled', () => {
+    btn.hidden = true;
+    document.getElementById('msg').textContent = '已安裝，可以從主畫面的圖示開啟。';
+  });
+}
+</script>
+</body>
+</html>
